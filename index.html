@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Recomp">
+<meta name="theme-color" content="#0a0b0d">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230a0b0d'/%3E%3Cpath d='M52 118V62m76 56V62M52 90h76' stroke='%233987e5' stroke-width='13' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Recomp — Francesco</title>
+<style>
+:root{
+  --bg:#0a0b0d; --bg2:#0e1013;
+  --card:#16181d; --card2:#1d2027; --card3:#252932;
+  --line:#262a32; --line2:#333844;
+  --tx:#f2f4f7; --tx2:#9aa3af; --tx3:#646c78;
+  --acc:#3987e5; --acc-d:#1f5fb0;
+  --grn:#199e70; --amb:#c98500; --red:#e66767; --vio:#9085e9;
+  --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);overscroll-behavior-y:none}
+body{
+  color:var(--tx);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  min-height:100vh;
+}
+input,button,select,textarea{font-family:inherit;font-size:16px}
+button{cursor:pointer;border:none;background:none;color:inherit}
+
+/* ---------- layout ---------- */
+.app{max-width:520px;margin:0 auto;padding:0 16px}
+.top{padding:calc(14px + env(safe-area-inset-top)) 0 6px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top .greet{font-size:13px;color:var(--tx3);letter-spacing:.02em}
+.top .day{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:1px}
+.iconbtn{width:38px;height:38px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.iconbtn svg{width:18px;height:18px;stroke:var(--tx2);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+.page{display:none;animation:in .22s ease}
+.page.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border-radius:var(--r);padding:18px;margin:12px 0}
+.card.tight{padding:14px 16px}
+.sec{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin:26px 4px 8px}
+.row{display:flex;align-items:center;gap:12px}
+.sp{justify-content:space-between}
+.mut{color:var(--tx2)} .mut3{color:var(--tx3)}
+.sm{font-size:13.5px} .xs{font-size:12px}
+
+/* ---------- hero ---------- */
+.hero{background:linear-gradient(150deg,#1b2b46 0%,#161a22 55%,#16181d 100%);
+      border-radius:24px;padding:20px;margin:14px 0 4px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;
+  background:radial-gradient(circle,rgba(57,135,229,.30),transparent 68%)}
+.hero .lbl{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#8fb6e8;font-weight:700}
+.hero .big{font-size:29px;font-weight:800;letter-spacing:-.03em;margin:6px 0 2px;line-height:1.15}
+.hero .sub{font-size:14px;color:#b3c3d8;position:relative}
+.hero .cta{margin-top:15px;background:var(--acc);color:#fff;font-weight:650;font-size:15px;
+  padding:12px 18px;border-radius:14px;display:inline-flex;align-items:center;gap:8px;position:relative}
+.hero .cta.done{background:rgba(25,158,112,.18);color:#4fd3a3}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.st{background:var(--card);border-radius:16px;padding:14px 12px;text-align:center}
+.st .n{font-size:21px;font-weight:750;letter-spacing:-.02em;display:block;line-height:1.2}
+.st .l{font-size:10.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-top:3px;display:block}
+.st .dd{font-size:11.5px;margin-top:2px}
+.up{color:var(--red)} .down{color:#4fd3a3}
+
+/* ---------- habits ---------- */
+.hab{display:flex;align-items:center;gap:13px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.hab:last-child{border-bottom:none}
+.hab .bx{width:25px;height:25px;border-radius:8px;border:1.8px solid var(--line2);flex:none;
+  display:grid;place-items:center;transition:.16s}
+.hab .bx svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;
+  stroke-linejoin:round;opacity:0;transform:scale(.5);transition:.16s}
+.hab.ok .bx{background:var(--grn);border-color:var(--grn)}
+.hab.ok .bx svg{opacity:1;transform:none}
+.hab .t{flex:1;font-size:14.5px;line-height:1.3}
+.hab.ok .t{color:var(--tx2)}
+.hab .h{font-size:11.5px;color:var(--tx3);display:block;margin-top:1px}
+
+.bar{height:6px;border-radius:6px;background:var(--card3);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--grn);transition:width .3s}
+
+/* ---------- pills / segmented ---------- */
+.seg{display:flex;background:var(--card);border-radius:13px;padding:4px;gap:3px;margin:12px 0}
+.seg button{flex:1;padding:8px 4px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--tx3);transition:.15s}
+.seg button.on{background:var(--card3);color:var(--tx)}
+
+.chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  padding:4px 9px;border-radius:20px;background:var(--card3);color:var(--tx2)}
+.chip.b{background:rgba(57,135,229,.16);color:#7fb4f0}
+.chip.g{background:rgba(25,158,112,.16);color:#4fd3a3}
+.chip.a{background:rgba(201,133,0,.16);color:#e5b84d}
+.chip.r{background:rgba(230,103,103,.16);color:#f09393}
+
+/* ---------- workout ---------- */
+.wsel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.wsel button{background:var(--card);border-radius:16px;padding:15px 14px;text-align:left;transition:.15s;
+  border:1.5px solid transparent}
+.wsel button.on{border-color:var(--acc);background:#141b26}
+.wsel .wt{font-weight:680;font-size:14.5px}
+.wsel .wd{font-size:11.5px;color:var(--tx3);margin-top:2px;line-height:1.3}
+
+.ex{background:var(--card);border-radius:16px;padding:14px 15px;margin:10px 0}
+.ex .eh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:3px}
+.ex .en{font-weight:640;font-size:14.5px;line-height:1.25}
+.ex .et{font-size:11.5px;color:var(--tx3);white-space:nowrap;padding-top:2px}
+.ex .prev{font-size:11.5px;color:var(--acc);margin-bottom:9px}
+.ex .prev.none{color:var(--tx3)}
+.sets{display:flex;flex-direction:column;gap:7px}
+.setr{display:flex;align-items:center;gap:7px}
+.setr .sn{font-size:11px;color:var(--tx3);width:16px;flex:none;font-weight:600}
+.setr input{flex:1;min-width:0;background:var(--card2);border:1.5px solid transparent;border-radius:11px;
+  padding:10px 11px;color:var(--tx);text-align:center;font-weight:600;transition:.15s}
+.setr input:focus{outline:none;border-color:var(--acc);background:var(--bg2)}
+.setr input.filled{border-color:rgba(25,158,112,.4)}
+.setr .x{font-size:12px;color:var(--tx3);flex:none}
+.setr .pr{width:22px;flex:none;text-align:center;font-size:13px}
+
+.btn{display:block;width:100%;background:var(--acc);color:#fff;font-weight:680;font-size:15.5px;
+  padding:15px;border-radius:15px;text-align:center;margin:16px 0 6px}
+.btn.ghost{background:var(--card);color:var(--tx2);font-weight:600;font-size:14px;padding:13px}
+.btn.g{background:var(--grn)}
+.btn:active{transform:scale(.985)}
+
+/* ---------- come si fa ---------- */
+.qbtn{width:26px;height:26px;border-radius:50%;background:var(--card3);color:var(--tx2);
+  font-size:13px;font-weight:700;flex:none;display:grid;place-items:center;transition:.15s}
+.qbtn.on{background:var(--acc);color:#fff}
+.how{display:none;background:var(--card2);border-radius:12px;padding:13px 14px;margin:4px 0 10px}
+.how.on{display:block;animation:in .18s ease}
+.how .b{margin-bottom:10px;font-size:13.3px;line-height:1.5;color:var(--tx2)}
+.how .b:last-child{margin-bottom:0}
+.how .k{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;
+  font-weight:700;color:var(--tx3);margin-bottom:2px}
+.how .b.ok .k{color:#4fd3a3}
+.how .b.no .k{color:#f09393}
+.how .b.pz .k{color:#7fb4f0}
+.crow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.crow.last{border-bottom:none}
+.crow .ci{flex:1;min-width:0}
+.crow .cn{font-size:14px;font-weight:600;line-height:1.3}
+.crow .cd{font-size:11.5px;color:var(--tx3);margin-top:1px}
+
+/* ---------- circuit ---------- */
+.cc{background:var(--card);border-radius:16px;padding:16px;margin:10px 0}
+.cc ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--tx2)}
+.cc li{margin:4px 0}
+
+/* ---------- inputs ---------- */
+.ipair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld label{display:block;font-size:11.5px;color:var(--tx3);text-transform:uppercase;
+  letter-spacing:.06em;margin-bottom:6px;font-weight:600}
+.fld input{width:100%;background:var(--card2);border:1.5px solid transparent;border-radius:13px;
+  padding:14px;color:var(--tx);font-size:19px;font-weight:700;text-align:center;letter-spacing:-.01em}
+.fld input:focus{outline:none;border-color:var(--acc);background:var(--bg2)}
+
+/* ---------- chart ---------- */
+.chart{background:var(--card);border-radius:var(--r);padding:16px 14px 10px;margin:12px 0}
+.chart .ct{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 10px}
+.chart .cv{font-size:26px;font-weight:780;letter-spacing:-.025em}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.leg{display:flex;gap:16px;padding:8px 4px 2px;font-size:11.5px;color:var(--tx2)}
+.leg i{display:inline-block;width:16px;height:2.5px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.leg .dot{width:7px;height:7px;border-radius:50%}
+.empty{text-align:center;padding:36px 16px;color:var(--tx3);font-size:14px}
+
+/* ---------- log list ---------- */
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:12px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.li:last-child{border-bottom:none}
+.li .d{color:var(--tx3);font-size:12.5px}
+.li .v{font-weight:650}
+.del{color:var(--tx3);font-size:18px;padding:0 4px;line-height:1}
+
+/* ---------- drinks ---------- */
+.ring{display:grid;place-items:center;padding:6px 0 2px;position:relative}
+.ring svg{width:190px;height:190px;transform:rotate(-90deg)}
+.ring .mid{position:absolute;text-align:center;top:50%;left:50%;transform:translate(-50%,-46%)}
+.ring .mid .n{font-size:42px;font-weight:800;letter-spacing:-.035em;line-height:1}
+.ring .mid .l{font-size:12px;color:var(--tx3);margin-top:4px}
+.dsteps{display:flex;gap:8px;margin:14px 0 0}
+.dstep{flex:1;background:var(--card2);border-radius:13px;padding:11px 8px;text-align:center}
+.dstep.on{background:rgba(57,135,229,.14);box-shadow:inset 0 0 0 1.5px rgba(57,135,229,.4)}
+.dstep .m{font-size:10.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em}
+.dstep .v{font-size:17px;font-weight:750;margin-top:2px}
+.counter{display:flex;align-items:center;justify-content:center;gap:20px;margin:6px 0 2px}
+.counter button{width:52px;height:52px;border-radius:50%;background:var(--card2);
+  font-size:26px;font-weight:400;color:var(--tx);display:grid;place-items:center;line-height:1}
+.counter button:active{background:var(--card3)}
+.counter .cn{font-size:38px;font-weight:800;min-width:56px;text-align:center;letter-spacing:-.03em}
+
+/* ---------- tabbar ---------- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:rgba(14,16,19,.82);backdrop-filter:saturate(180%) blur(22px);
+  -webkit-backdrop-filter:saturate(180%) blur(22px);
+  border-top:1px solid var(--line);
+  padding:8px 0 calc(6px + env(safe-area-inset-bottom));
+  display:flex;justify-content:space-around;max-width:520px;margin:0 auto}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;color:var(--tx3)}
+.tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab span{font-size:10px;font-weight:600;letter-spacing:.01em}
+.tab.on{color:var(--acc)}
+
+/* ---------- sheet ---------- */
+.sheet{position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.sheet .pn{position:relative;background:var(--bg2);width:100%;max-width:520px;
+  border-radius:24px 24px 0 0;padding:22px 20px calc(28px + env(safe-area-inset-bottom));
+  max-height:86vh;overflow:auto;animation:up .26s cubic-bezier(.2,.8,.3,1)}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet h3{margin:0 0 4px;font-size:19px;letter-spacing:-.02em}
+.sheet textarea{width:100%;height:110px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:12px;color:var(--tx2);font-size:12px;font-family:ui-monospace,Menlo,monospace}
+
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  background:var(--card3);color:var(--tx);padding:12px 20px;border-radius:14px;font-size:14px;font-weight:600;
+  opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="top">
+    <div>
+      <div class="greet" id="greet">Ciao Francesco</div>
+      <div class="day" id="today">—</div>
+    </div>
+    <button class="iconbtn" onclick="openSheet()" aria-label="Impostazioni">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+
+  <!-- ================= OGGI ================= -->
+  <div class="page on" id="p-oggi">
+    <div class="hero">
+      <div class="lbl" id="h-lbl">Oggi</div>
+      <div class="big" id="h-big">—</div>
+      <div class="sub" id="h-sub">—</div>
+      <button class="cta" id="h-cta" onclick="go('pale')">Apri la seduta →</button>
+    </div>
+
+    <div class="stats">
+      <div class="st"><span class="n" id="s-streak">0</span><span class="l">Streak</span></div>
+      <div class="st"><span class="n" id="s-week">0/2</span><span class="l">Palestra</span></div>
+      <div class="st"><span class="n" id="s-tot">0</span><span class="l">Sedute totali</span></div>
+    </div>
+
+    <div class="sec">Abitudini di oggi</div>
+    <div class="card tight" id="habits"></div>
+    <div class="bar"><i id="habbar" style="width:0%"></i></div>
+    <div class="xs mut3" style="margin:8px 4px 0" id="habtxt">0 di 8 — lo streak sale con almeno 6</div>
+
+    <div class="sec">Settimana</div>
+    <div class="card tight" id="weekgrid"></div>
+
+    <div class="sec">Foto di controllo</div>
+    <div class="card tight">
+      <div class="row sp">
+        <div>
+          <div class="sm" id="photo-t">Prossime foto</div>
+          <div class="xs mut3" style="margin-top:2px">Stessa stanza, stessa luce, stessa posa. È l'unico giudice onesto.</div>
+        </div>
+        <button class="chip b" onclick="photoDone()" style="flex:none">Fatte</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PALESTRA ================= -->
+  <div class="page" id="p-pale">
+    <div class="sec" style="margin-top:14px">Che seduta fai</div>
+    <div class="wsel" id="wsel"></div>
+    <div id="wbody"></div>
+  </div>
+
+  <!-- ================= DRINK ================= -->
+  <div class="page" id="p-drink">
+    <div class="sec" style="margin-top:14px">Budget del mese</div>
+    <div class="card">
+      <div class="ring">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#252932" stroke-width="11"/>
+          <circle id="ringp" cx="60" cy="60" r="52" fill="none" stroke="#3987e5" stroke-width="11"
+                  stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327"/>
+        </svg>
+        <div class="mid"><div class="n" id="d-left">—</div><div class="l" id="d-of">drink rimasti</div></div>
+      </div>
+      <div class="xs mut3" style="text-align:center;margin-top:4px" id="d-note"></div>
+      <div class="dsteps" id="dsteps"></div>
+    </div>
+
+    <div class="sec">Quanti ne hai bevuti oggi</div>
+    <div class="card">
+      <div class="counter">
+        <button onclick="addDrink(-1)">−</button>
+        <div class="cn" id="d-today">0</div>
+        <button onclick="addDrink(1)">+</button>
+      </div>
+      <div class="xs mut3" style="text-align:center;margin-top:8px" id="d-cost">Segnalo la sera stessa, non il giorno dopo.</div>
+    </div>
+
+    <div class="sec">Le 5 regole</div>
+    <div class="card tight">
+      <div class="hab"><div class="bx" style="border:none;background:var(--card3)"><span class="xs" style="font-weight:700">1</span></div><div class="t">Mai a stomaco vuoto: prima cena proteica.<span class="h">Spegne la fame notturna, che è il vero danno</span></div></div>
+      <div class="hab"><div class="bx" style="border:none;background:var(--card3)"><span class="xs" style="font-weight:700">2</span></div><div class="t">Un bicchiere d'acqua ogni drink.<span class="h">Riduce il totale senza sforzo</span></div></div>
+      <div class="hab"><div class="bx" style="border:none;background:var(--card3)"><span class="xs" style="font-weight:700">3</span></div><div class="t">Decidi l'ultimo drink <em>prima</em> di uscire.<span class="h">Il "vabbè ancora uno" è dove salta tutto</span></div></div>
+      <div class="hab"><div class="bx" style="border:none;background:var(--card3)"><span class="xs" style="font-weight:700">4</span></div><div class="t">Niente cibo dopo l'ultimo drink.<span class="h">La regola che vale più di tutte</span></div></div>
+      <div class="hab"><div class="bx" style="border:none;background:var(--card3)"><span class="xs" style="font-weight:700">5</span></div><div class="t">Se guidi, è una serata da zero. Usala.<span class="h">Ti risparmia drink dal budget senza rinunce</span></div></div>
+    </div>
+
+    <div class="sec">Storico serate</div>
+    <div class="card tight" id="drinklog"></div>
+  </div>
+</div>
+
+<!-- ================= TABBAR ================= -->
+<nav class="tabs">
+  <button class="tab on" data-t="oggi" onclick="go('oggi')">
+    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Oggi</span></button>
+  <button class="tab" data-t="pale" onclick="go('pale')">
+    <svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Palestra</span></button>
+  <button class="tab" data-t="drink" onclick="go('drink')">
+    <svg viewBox="0 0 24 24"><path d="M5 4h14l-6 8v7"/><path d="M9 21h6"/></svg><span>Drink</span></button>
+</nav>
+
+<!-- ================= SHEET ================= -->
+<div class="sheet" id="sheet">
+  <div class="bd" onclick="closeSheet()"></div>
+  <div class="pn">
+    <h3>Dati e backup</h3>
+    <p class="sm mut" style="margin:4px 0 16px">I dati stanno solo su questo iPhone. Ogni tanto fai un backup: copia il testo qui sotto e mandatelo via mail o salvalo nelle Note.</p>
+    <button class="btn ghost" onclick="doExport()">Copia backup negli appunti</button>
+    <textarea id="io" placeholder="Incolla qui un backup per ripristinarlo…"></textarea>
+    <button class="btn ghost" onclick="doImport()">Ripristina dal testo incollato</button>
+    <div style="height:14px"></div>
+    <p class="xs mut3">Per installarla: Safari → tasto Condividi → <strong>Aggiungi a Home</strong>. Si apre a schermo intero come un'app.</p>
+    <p class="xs mut3">Il cibo lo tracci su Yazio: qui c'è solo il resto. Target: <strong>2200 kcal / 160 g proteine</strong> nei giorni di viaggio, <strong>2500-2700</strong> sabato e domenica.</p>
+    <p class="xs mut3">Niente bilancia e niente metro: i progressi li leggi dai carichi che salgono e dalle foto ogni due settimane.</p>
+    <button class="btn ghost" onclick="closeSheet()">Chiudi</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ storage (con fallback in memoria) ============ */
+var MEM = {};
+var STORE = (function(){
+  try{
+    var k='__t'+Date.now(); localStorage.setItem(k,'1'); localStorage.removeItem(k);
+    return {get:function(k){return localStorage.getItem(k)},set:function(k,v){localStorage.setItem(k,v)}};
+  }catch(e){
+    return {get:function(k){return MEM[k]||null},set:function(k,v){MEM[k]=v}};
+  }
+})();
+var KEY='recomp.v1';
+var DB = load();
+function load(){
+  try{ var r=STORE.get(KEY); if(r) return Object.assign(blank(), JSON.parse(r)); }catch(e){}
+  return blank();
+}
+function blank(){ return {habits:{}, body:[], workouts:[], drinks:{}, photos:[], start:iso(new Date())}; }
+function save(){ try{ STORE.set(KEY, JSON.stringify(DB)); }catch(e){} }
+
+/* ============ date utils ============ */
+function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function parse(s){ var p=s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function addDays(d,n){ var x=new Date(d.getTime()); x.setDate(x.getDate()+n); return x; }
+function diffDays(a,b){ return Math.round((parse(a)-parse(b))/86400000); }
+var GG=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+var GG2=['D','L','M','M','G','V','S'];
+var MM=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+var TODAY = iso(new Date());
+var DOW = new Date().getDay(); // 0=dom
+
+/* ============ come si fa ============ */
+var HOWTO = {"Squat": {"g": "Palestra · gambe", "s": "Bilanciere appoggiato sui trapezi, non sul collo. Piedi larghi come le spalle, punte leggermente in fuori. Petto alto, sguardo davanti a te.", "m": "Scendi spingendo il sedere indietro e le ginocchia in fuori, come se ti sedessi su una sedia bassa. Scendi finché la coscia è parallela a terra. Risali spingendo con tutto il piede.", "f": "Cosce davanti e glutei. Se lo senti nella zona lombare, stai piegando la schiena.", "x": "Le ginocchia che collassano verso l'interno mentre risali. Pensa a spingerle in fuori per tutto il movimento.", "p": "Parti col bilanciere scarico per capire il movimento. Il peso giusto è quello con cui l'ottava ripetizione è dura ma la schiena resta dritta."}, "Panca piana manubri": {"g": "Palestra · petto", "s": "Sdraiato sulla panca, piedi ben piantati a terra. Manubri all'altezza del petto, gomiti a circa 45° dal busto (non spalancati a 90°).", "m": "Spingi i manubri verso l'alto e leggermente verso il centro, senza farli sbattere. Scendi lentamente, 2-3 secondi, fino a sentire l'allungamento nel petto.", "f": "Il petto, soprattutto nella fase di discesa. Le spalle e i tricipiti aiutano ed è normale.", "x": "Gomiti aperti a 90° dal busto: è la strada più veloce per farsi male alle spalle. Tienili più chiusi.", "p": "Inizia con manubri leggeri (8-12 kg) e prendi il movimento. Meglio 10 ripetizioni pulite che 6 tirate."}, "Panca inclinata 30° manubri": {"g": "Palestra · petto alto", "s": "Panca inclinata a 30°, non di più (oltre diventa un esercizio di spalle). Stessa posizione della panca piana.", "m": "Identico alla panca piana, ma l'inclinazione sposta il lavoro sulla parte alta del petto — la zona che nelle tue foto manca di più.", "f": "La parte alta del petto, appena sotto la clavicola.", "x": "Alzare troppo lo schienale. Se senti solo le spalle, l'inclinazione è eccessiva.", "p": "Userai 2-4 kg in meno per manubrio rispetto alla panca piana. È normale."}, "Lat machine presa larga": {"g": "Palestra · dorsali", "s": "Seduto, cosce bloccate sotto il cuscinetto. Presa alla sbarra più larga delle spalle, palmi in avanti. Petto in fuori, busto leggermente indietro.", "m": "Tira la sbarra verso la parte alta del petto. Il segreto: pensa di tirare con i GOMITI verso il basso e indietro, non con le mani. Risali lentamente lasciando allungare la schiena.", "f": "Sotto le ascelle e ai lati della schiena. Se senti solo le braccia, stai tirando con le mani.", "x": "Dondolare il busto avanti e indietro per aiutarti. Il busto resta quasi fermo.", "p": "È il tuo esercizio più importante: quello che ti darà la V. Non caricare per fare numero — carica quanto basta per sentire la schiena."}, "Rematore bilanciere": {"g": "Palestra · schiena", "s": "In piedi, piedi larghi come le spalle, ginocchia morbide. Piega il busto in avanti a circa 45° tenendo la schiena PIATTA. Bilanciere a braccia distese.", "m": "Tira il bilanciere verso l'ombelico, gomiti che scorrono vicino ai fianchi. Stringi le scapole in alto. Scendi controllato.", "f": "In mezzo alla schiena, tra le scapole. Dà spessore, mentre la lat machine dà larghezza.", "x": "Alzare il busto man mano che ti stanchi, trasformandolo in uno strappo. Se il busto si muove, il peso è troppo.", "p": "Parti leggero: 20-30 kg totali. La tenuta della schiena piatta viene prima del carico."}, "Stacco rumeno": {"g": "Palestra · femorali e glutei", "s": "In piedi, bilanciere davanti alle cosce, piedi stretti come le anche. Ginocchia LEGGERMENTE piegate e ferme così per tutto l'esercizio.", "m": "Spingi il sedere indietro facendo scivolare il bilanciere lungo le cosce. Scendi finché senti tirare dietro le cosce (di solito poco sotto il ginocchio). Risali spingendo il bacino avanti e stringendo i glutei.", "f": "Un forte allungamento dietro le cosce, poi i glutei che si stringono in alto. Non è un esercizio di schiena.", "x": "Piegare le ginocchia come in uno squat, oppure incurvare la schiena scendendo. Se la schiena si curva, sei sceso troppo.", "p": "È il movimento più tecnico del programma. Fai le prime due settimane con il bilanciere scarico o due manubri leggeri."}, "Military press manubri": {"g": "Palestra · spalle", "s": "Seduto su panca con schienale alto. Manubri all'altezza delle orecchie, gomiti sotto i polsi, palmi in avanti.", "m": "Spingi verso l'alto fino quasi a distendere le braccia, senza far sbattere i manubri. Scendi lento fino all'altezza delle orecchie.", "f": "Le spalle davanti e di lato, e i tricipiti alla fine della spinta.", "x": "Inarcare la schiena per spingere di più. Tieni gli addominali contratti e la schiena appoggiata.", "p": "Parti con 8-10 kg per manubrio. Le spalle si affaticano prima di quanto pensi."}, "Alzate laterali": {"g": "Palestra · spalle", "s": "In piedi, manubri leggeri lungo i fianchi, gomiti appena piegati e busto leggermente in avanti.", "m": "Alza le braccia LATERALMENTE fino all'altezza delle spalle, come se versassi due bottiglie. Scendi in 3 secondi, lentamente.", "f": "Il lato della spalla, il muscolo che ti allarga. È una sensazione di bruciore, non di forza.", "x": "Usare troppo peso e tirare su di slancio con la schiena. Qui il peso leggero è la scelta corretta, non un ripiego.", "p": "6-10 kg al massimo. Se devi dondolare, è troppo. Questo esercizio è quello con più resa estetica per te: falla bene."}, "Face pull": {"g": "Palestra · postura", "s": "Cavo alto con corda, all'altezza degli occhi. Fai un passo indietro, braccia distese, un piede avanti per stabilità.", "m": "Tira la corda VERSO LA FRONTE separando le mani, e alla fine ruota le mani indietro come per fare il doppio bicipite. Torna lentamente.", "f": "Dietro le spalle e tra le scapole. È la zona che ti tiene le spalle aperte.", "x": "Tirare verso il petto invece che verso la faccia, o usare troppo peso. Deve essere leggerissimo.", "p": "Il peso più leggero che ti permette 20 ripetizioni pulite. È un esercizio di salute, non di forza."}, "Curl bilanciere EZ": {"g": "Palestra · bicipiti", "s": "In piedi, bilanciere EZ (quello ondulato) con presa sulle curve, gomiti attaccati ai fianchi.", "m": "Piega le braccia portando il bilanciere al petto tenendo i GOMITI FERMI attaccati ai fianchi. Scendi in 2-3 secondi.", "f": "I bicipiti. Se senti le spalle, i gomiti si stanno spostando avanti.", "x": "Dondolare la schiena per lanciare il peso. Se dondoli, togli 5 kg.", "p": "Parti con il bilanciere EZ scarico o +5 kg per lato."}, "Push down tricipiti": {"g": "Palestra · tricipiti", "s": "Cavo alto con sbarra o corda. In piedi, gomiti attaccati ai fianchi, busto quasi dritto.", "m": "Spingi verso il basso distendendo solo gli avambracci. I gomiti non si muovono mai dai fianchi. Risali controllato.", "f": "La parte posteriore del braccio.", "x": "Aprire i gomiti in fuori o usare il peso del corpo per spingere giù.", "p": "Peso medio-leggero, 12-15 ripetizioni."}, "Hanging leg raise": {"g": "Palestra · addome basso", "s": "Appeso alla sbarra, braccia distese, corpo fermo. Se è troppo dura, usa le parallele con appoggio per i gomiti.", "m": "Porta le GINOCCHIA verso il petto arrotolando il bacino verso l'alto alla fine. Scendi in 3 secondi senza dondolare.", "f": "L'addome basso, la zona esatta della pancetta.", "x": "Dondolare e usare lo slancio. Meglio 6 ripetizioni lente che 15 con lo slancio.", "p": "Se non riesci: ginocchia piegate. Se è ancora dura: leg raise da sdraiato a terra."}, "Plank + Dead bug": {"g": "Palestra · core", "s": "PLANK: appoggiato su gomiti e punte dei piedi, corpo in linea retta dalla testa ai talloni. DEAD BUG: sdraiato sulla schiena, braccia verso il soffitto, ginocchia piegate a 90° in aria.", "m": "PLANK: tieni la posizione 40 secondi respirando. DEAD BUG: allunga il braccio destro dietro la testa e la gamba sinistra in avanti, senza staccare la schiena da terra. Torna e cambia lato.", "f": "Tutto l'addome che lavora per tenerti fermo. Nel dead bug anche la parte bassa.", "x": "Nel plank: sedere troppo alto o schiena che si affossa. Nel dead bug: la schiena che si stacca da terra — se succede, allunga meno.", "p": "Il dead bug serve anche per il bacino ruotato in avanti: falo bene, non di corsa."}, "Push-up lenti (3\" giù)": {"g": "Hotel · petto", "s": "Mani a terra poco più larghe delle spalle, corpo in linea retta, addome contratto.", "m": "Scendi contando 3 secondi fino a sfiorare il pavimento col petto, poi spingi su in 1 secondo. La lentezza in discesa è tutto il punto.", "f": "Petto e tricipiti.", "x": "Sedere alto o schiena affossata. Il corpo è una tavola dalla testa ai talloni.", "p": "Se sono troppo duri: mani appoggiate al bordo del letto o alla scrivania, stesso movimento, molto più facile."}, "Pike push-up": {"g": "Hotel · spalle", "s": "A terra a V rovesciata: mani e piedi a terra, sedere in alto, testa che guarda verso i piedi. Come una piramide.", "m": "Piega i gomiti portando la testa verso il pavimento tra le mani, poi spingi su. È un piegamento per le spalle.", "f": "Le spalle. Sostituisce il military press quando non hai pesi.", "x": "Trasformarlo in un push-up normale abbassando il sedere.", "p": "Più i piedi sono vicini alle mani, più è difficile. Regola così la difficoltà."}, "Push-up mani strette": {"g": "Hotel · tricipiti", "s": "Come un push-up ma con le mani sotto le spalle o poco più strette, quasi a toccarsi.", "m": "Scendi tenendo i gomiti STRETTI lungo il corpo, non aperti. Spingi su.", "f": "La parte posteriore delle braccia.", "x": "Aprire i gomiti: così torna a essere un esercizio di petto.", "p": "Se è troppo duro, appoggia le mani sul letto."}, "Affondi bulgari (piede sul letto)": {"g": "Hotel · gambe", "s": "In piedi davanti al letto, dai le spalle al letto, appoggia il collo del piede posteriore sul bordo. Piede davanti a un passo abbondante di distanza.", "m": "Scendi verticalmente piegando la gamba davanti finché la coscia è quasi parallela a terra. Risali spingendo col tallone del piede davanti.", "f": "La coscia e il gluteo della gamba davanti. Brucia parecchio.", "x": "Piede davanti troppo vicino al letto: il ginocchio va oltre la punta e fa male. Fai un passo più lungo.", "p": "Se perdi l'equilibrio, appoggia una mano al muro. Non è barare."}, "Squat a corpo libero lenti": {"g": "Hotel · gambe", "s": "Piedi larghi come le spalle, braccia distese davanti a te per bilanciare.", "m": "Scendi in 3 secondi fino a coscia parallela, resta giù 1 secondo, risali in 1 secondo. La lentezza sostituisce il peso.", "f": "Cosce e glutei.", "x": "Alzare i talloni da terra o scendere poco. Meglio scendere davvero e andare piano.", "p": null}, "Hip thrust 1 gamba (spalle sul letto)": {"g": "Hotel · glutei", "s": "Spalle appoggiate sul bordo del letto, un piede a terra piegato, l'altra gamba sollevata in aria. Corpo che forma un ponte.", "m": "Spingi con il tallone del piede a terra alzando il bacino finché il corpo è dritto dalle spalle alle ginocchia. Stringi forte il gluteo in alto per 1 secondo. Scendi lento.", "f": "Il gluteo della gamba che lavora. Se lo senti dietro la coscia, avvicina il piede al corpo.", "x": "Inarcare la schiena invece di stringere il gluteo. In alto il corpo è dritto, non arcuato.", "p": "Serve anche a correggere il bacino ruotato in avanti: è uno dei più utili per la pancetta."}, "Affondi sul posto": {"g": "Hotel · gambe", "s": "In piedi, mani sui fianchi.", "m": "Fai un passo avanti e scendi finché entrambe le ginocchia sono a circa 90°. Spingi col tallone davanti per tornare in piedi. Alterna le gambe.", "f": "Cosce e glutei.", "x": "Passo troppo corto (ginocchio avanti che va oltre la punta) o busto che si piega in avanti.", "p": null}, "Good morning a corpo libero": {"g": "Hotel · femorali", "s": "In piedi, mani dietro la testa, ginocchia leggermente piegate.", "m": "Piega il busto in avanti spingendo il sedere indietro, tenendo la schiena piatta, finché il busto è quasi parallelo a terra. Risali stringendo i glutei.", "f": "Dietro le cosce. È la versione senza pesi dello stacco rumeno.", "x": "Curvare la schiena. Se non riesci a tenerla piatta, scendi meno.", "p": null}, "Wall sit 60\"": {"g": "Hotel · gambe", "s": "Schiena appoggiata al muro, scivola giù finché le cosce sono parallele a terra, come seduto su una sedia invisibile. Ginocchia a 90°.", "m": "Resta lì. Respira. 60 secondi.", "f": "Un bruciore crescente nelle cosce.", "x": "Appoggiare le mani sulle cosce per scaricare. Braccia lungo il corpo o incrociate.", "p": null}, "Plank con tocco spalla": {"g": "Hotel · core", "s": "Posizione di plank ma sulle MANI, braccia distese, piedi un po' più larghi per stabilità.", "m": "Stacca una mano e tocca la spalla opposta, rimetti giù, cambia. Il bacino non deve ruotare.", "f": "Addome e obliqui che lavorano per impedirti di ruotare.", "x": "Il sedere che oscilla da una parte all'altra. Allarga i piedi e rallenta.", "p": null}, "Dead bug × 10 per lato": {"g": "Hotel · core profondo", "s": "Sdraiato sulla schiena, braccia tese verso il soffitto, ginocchia piegate a 90° in aria. Schiena bassa SCHIACCIATA a terra.", "m": "Allunga contemporaneamente il braccio destro dietro la testa e la gamba sinistra in avanti, sfiorando il pavimento. Torna e cambia lato. Lento.", "f": "L'addome profondo che lavora per tenere la schiena incollata a terra.", "x": "La schiena bassa che si stacca da terra. Se succede, allunga la gamba di meno.", "p": "È l'esercizio che allena il 'corsetto' che ti tiene dentro la pancia. Fondamentale per te."}, "Hollow hold 30\"": {"g": "Hotel · core", "s": "Sdraiato sulla schiena, schiena bassa schiacciata a terra, braccia distese dietro la testa e gambe distese, entrambe sollevate di poco da terra.", "m": "Tieni la posizione a banana per 30 secondi respirando.", "f": "Tutto l'addome, forte.", "x": "La schiena che si inarca. Se succede, piega le ginocchia o alza di più le gambe: diventa più facile.", "p": null}, "Plank laterale 30\" per lato": {"g": "Hotel · obliqui", "s": "Su un fianco, appoggiato sul gomito sotto la spalla, piedi sovrapposti. Corpo in linea retta.", "m": "Alza il bacino e tieni la posizione, senza farlo scendere.", "f": "Il fianco che sta sotto.", "x": "Bacino che scivola verso il basso man mano che passano i secondi.", "p": "Se è troppo duro, appoggia il ginocchio della gamba sotto a terra."}, "Superman / Y-T-W × 12": {"g": "Hotel · postura", "s": "Sdraiato a pancia in giù, fronte a terra, braccia distese.", "m": "Solleva le braccia da terra formando prima una Y (braccia in alto a V), poi una T (braccia di lato), poi una W (gomiti piegati vicino ai fianchi, scapole strette). 12 ripetizioni per lettera.", "f": "Tra le scapole e nella parte alta della schiena.", "x": "Alzare la testa e guardare avanti: il collo resta rilassato, fronte verso il pavimento.", "p": "Insieme al face pull è il lavoro che ti apre le spalle chiuse."}, "Stretch flessori anca 60\" per lato": {"g": "Hotel · mobilità", "s": "In ginocchio su una gamba (l'altra piegata davanti a 90°), come per chiedere la mano. Metti un asciugamano sotto il ginocchio a terra.", "m": "STRINGI il gluteo della gamba dietro e spingi il bacino leggermente in avanti. Senti tirare davanti all'anca della gamba dietro. Tieni 60 secondi respirando.", "f": "Davanti all'anca e in cima alla coscia della gamba dietro.", "x": "Inarcare la schiena e spingere solo in avanti: così tiri la schiena, non l'anca. Il gluteo contratto è la chiave.", "p": "Questo è l'esercizio che agisce direttamente sul bacino ruotato in avanti, cioè su metà della tua pancetta."}, "Chin tuck": {"g": "Postura · collo", "s": "In piedi o seduto, schiena dritta, sguardo dritto davanti all'orizzonte. Puoi farlo ovunque: in auto, in ascensore, in coda.", "m": "Fai scorrere la testa ALL'INDIETRO in orizzontale, come un cassetto che si chiude, fino a farti venire un doppio mento volontario. Tieni 5 secondi. Rilascia. 10 volte, 3 volte al giorno.", "f": "Un allungamento dietro la nuca e un lavoro nei muscoli profondi davanti al collo.", "x": "Abbassare il mento verso il petto. Non è quello: il mento resta alla stessa ALTEZZA, si sposta solo indietro. Se abbassi lo sguardo, stai sbagliando.", "p": "Nessun attrezzo, nessun tempo dedicato. È l'esercizio più importante per la linea della mascella."}, "Estensione toracica su rullo": {"g": "Postura · schiena alta", "s": "Sdraiato sulla schiena con un rullo (o un asciugamano arrotolato stretto) messo di traverso sotto la schiena, all'altezza dei capezzoli. Mani dietro la testa a sostenerla, glutei a terra.", "m": "Lasciati andare all'indietro sopra il rullo, aprendo il petto. Fai 5 respiri profondi. Poi risali di 2-3 cm e ripeti. In tutto 4 punti lungo la parte alta della schiena.", "f": "Il torace che si apre e la schiena alta che si sblocca.", "x": "Scendere col rullo sotto le ultime costole o nella zona lombare: quella zona NON va estesa. Solo dalla metà della schiena in su.", "p": "In hotel: asciugamano arrotolato molto stretto, o due bottiglie d'acqua affiancate dentro una federa."}, "Stretch pettorali sullo stipite": {"g": "Postura · petto", "s": "In piedi davanti allo stipite di una porta. Appoggia l'avambraccio contro lo stipite con il gomito piegato a 90°, all'altezza della spalla.", "m": "Fai un passo avanti con la gamba opposta e ruota leggermente il busto dall'altra parte. Tieni 45-60 secondi. Ripeti con il gomito più in basso e più in alto: sono tre parti diverse del pettorale.", "f": "Un allungamento davanti alla spalla e sul petto.", "x": "Spingere troppo e sentire dolore alla spalla. Deve tirare, non fare male.", "p": "Falla ogni sera in hotel prima di dormire: due minuti, e i pettorali corti sono metà del problema delle spalle chiuse."}, "Wall slide": {"g": "Postura · spalle", "s": "In piedi con la schiena al muro, talloni a 10 cm dal muro. Appoggia al muro: sedere, schiena alta, testa. Braccia a W contro il muro, dorso delle mani e gomiti che toccano.", "m": "Fai scivolare le braccia verso l'alto lungo il muro tenendo mani e gomiti SEMPRE a contatto. Sali fin dove riesci senza staccarti, poi torna giù. 10 volte.", "f": "Fatica tra le scapole e nella parte alta della schiena. È molto più difficile di quanto sembri.", "x": "Staccare i gomiti dal muro o inarcare la schiena per salire di più. Meglio salire poco ma con tutto attaccato.", "p": "È un test oltre che un esercizio: quanto riesci a salire ti dice a che punto è la tua mobilità."}};
+function howHTML(name){
+  var h=HOWTO[name]; if(!h) return null;
+  var o='<div class="b"><span class="k">Come ti metti</span>'+h.s+'</div>'+
+        '<div class="b"><span class="k">Cosa fai</span>'+h.m+'</div>'+
+        '<div class="b ok"><span class="k">Dove lo devi sentire</span>'+h.f+'</div>'+
+        '<div class="b no"><span class="k">L\'errore classico</span>'+h.x+'</div>';
+  if(h.p) o+='<div class="b pz"><span class="k">Che peso / che difficolt\u00e0</span>'+h.p+'</div>';
+  return o;
+}
+function wireHow(root){
+  root.addEventListener('click', function(ev){
+    var t=ev.target.closest ? ev.target.closest('.qbtn') : null;
+    if(!t) return;
+    var el=document.getElementById(t.getAttribute('data-h'));
+    if(el){ el.classList.toggle('on'); t.classList.toggle('on'); }
+  });
+}
+
+/* ============ programma ============ */
+var HABITS=[
+  {k:'pro', t:'160 g di proteine', h:'controlla su Yazio a fine giornata'},
+  {k:'veg', t:'Verdure a pranzo e a cena', h:'la regola più facile e più efficace'},
+  {k:'ami', t:'Un solo amido per pasto', h:'o il pane, o la pasta, o le patate'},
+  {k:'acq', t:'2,5-3 litri di acqua', h:''},
+  {k:'pas', t:'9.000 passi', h:'parcheggia lontano, cammina dopo cena'},
+  {k:'son', t:'7-8 ore di sonno', h:'il fattore più sottovalutato per la pancetta'},
+  {k:'int', t:'Creatina 5 g + multivitaminico', h:''},
+  {k:'pos', t:'Chin tuck ×10 + stretch pettorali', h:'2 minuti: in auto, in hotel, ovunque'}
+];
+
+var SESSIONS={
+  A:{name:'Full Body A', tag:'Palestra · 65-75 min', desc:'Spinta + gambe',
+     ex:[
+      ['Squat','4 × 6-8','Coscia parallela. Vai pesante.'],
+      ['Panca piana manubri','4 × 8-10','Meglio dei bilancieri per le tue spalle chiuse'],
+      ['Lat machine presa larga','4 × 8-12','Il tuo esercizio più importante. Tira con i gomiti.'],
+      ['Alzate laterali','4 × 12-15','Leggere e lente. Zero slancio.'],
+      ['Curl bilanciere EZ','3 × 10-12',''],
+      ['Face pull','3 × 15-20','Postura: leggero, con rotazione esterna alla fine'],
+      ['Plank + Dead bug','3 × 40" / 10','Costole basse, glutei contratti']
+     ]},
+  B:{name:'Full Body B', tag:'Palestra · 60-70 min', desc:'Tirata + catena posteriore',
+     ex:[
+      ['Stacco rumeno','4 × 8-10','Corregge il bacino ruotato in avanti'],
+      ['Rematore bilanciere','4 × 8-10','Busto a 45°. Non barare col busto.'],
+      ['Panca inclinata 30° manubri','3 × 8-10','Petto alto, la zona che ti manca'],
+      ['Military press manubri','3 × 8-10',''],
+      ['Face pull','3 × 15-20','Mai saltarlo: medicina per spalle e collo'],
+      ['Push down tricipiti','3 × 12-15',''],
+      ['Hanging leg raise','3 × 10-12','Il migliore per il basso addome']
+     ]},
+  H1:{name:'Circuito A', tag:'Hotel · 20 min', desc:'Spinta', circuit:true, rounds:4,
+     ex:[['Push-up lenti (3" giù)','45"'],['Pike push-up','45"'],['Affondi bulgari (piede sul letto)','45" per gamba'],['Push-up mani strette','45"'],['Plank con tocco spalla','45"']]},
+  H2:{name:'Circuito B', tag:'Hotel · 20 min', desc:'Gambe e glutei', circuit:true, rounds:4,
+     ex:[['Squat a corpo libero lenti','45"'],['Hip thrust 1 gamba (spalle sul letto)','45" per gamba'],['Affondi sul posto','45"'],['Good morning a corpo libero','45"'],['Wall sit 60"','60"']]},
+  H3:{name:'Circuito C', tag:'Hotel · 15 min', desc:'Core e postura', circuit:true, rounds:3,
+     ex:[['Dead bug × 10 per lato'],['Hollow hold 30"'],['Plank laterale 30" per lato'],['Superman / Y-T-W × 12'],['Stretch flessori anca 60"']]},
+  P:{name:'Reset posturale', tag:'Ovunque · 10 min', desc:'Testa avanti e spalle chiuse', circuit:true, rounds:1,
+     ex:[['Chin tuck','3 × 10, tenuta 5"'],['Estensione toracica su rullo','4 punti × 5 respiri'],
+         ['Stretch pettorali sullo stipite','3 altezze × 45" per lato'],['Wall slide','2 × 10'],
+         ['Superman / Y-T-W × 12','2 × 8 per lettera']]},
+  T:{name:'Tennis / cardio', tag:'Libero', desc:'Il cardio che fai davvero', circuit:true, rounds:1,
+     ex:[['Partita o allenamento','almeno 45 minuti']]}
+};
+
+// programma della settimana: 0=dom .. 6=sab
+var WEEK={1:{id:'P',t:'Reset posturale',s:'10 minuti in hotel + camminata. Zero fatica.'},
+          2:{id:'H1',t:'Circuito A in hotel',s:'O la palestra dell\'hotel, se c\'è'},
+          3:{id:'H3',t:'Core e postura',s:'Oppure tennis, se riesci a organizzarlo'},
+          4:{id:'H2',t:'Circuito B in hotel',s:'O la palestra dell\'hotel, se c\'è'},
+          5:{id:null,t:'Riposo',s:'Camminata e basta. Recuperi per il weekend.'},
+          6:{id:'A', t:'Full Body A',s:'Pomeriggio, così i drink della sera vanno nel muscolo'},
+          0:{id:'B', t:'Full Body B',s:'La seduta che chiude la settimana'}};
+
+/* ============ nav ============ */
+var CUR='oggi';
+function go(p){
+  CUR=p;
+  document.querySelectorAll('.page').forEach(function(e){e.classList.remove('on')});
+  var pg=document.getElementById('p-'+p); if(!pg) return; pg.classList.add('on');
+  document.querySelectorAll('.tab').forEach(function(e){e.classList.toggle('on', e.dataset.t===p)});
+  window.scrollTo(0,0);
+  if(p==='pale') renderWorkout();
+  if(p==='drink') renderDrinks();
+}
+function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('on');
+  clearTimeout(t._x); t._x=setTimeout(function(){t.classList.remove('on')},1900); }
+function openSheet(){ document.getElementById('sheet').classList.add('on'); }
+function closeSheet(){ document.getElementById('sheet').classList.remove('on'); }
+
+/* ============ OGGI ============ */
+function renderToday(){
+  var d=new Date();
+  document.getElementById('today').textContent = GG[DOW]+' '+d.getDate()+' '+MM[d.getMonth()];
+  var hh=d.getHours();
+  document.getElementById('greet').textContent = hh<11?'Buongiorno Francesco':(hh<18?'Ciao Francesco':'Buonasera Francesco');
+
+  var w=WEEK[DOW];
+  document.getElementById('h-lbl').textContent = w.id?'Allenamento di oggi':'Oggi';
+  document.getElementById('h-big').textContent = w.t;
+  document.getElementById('h-sub').textContent = w.s;
+  var done = DB.workouts.some(function(x){return x.d===TODAY});
+  var cta=document.getElementById('h-cta');
+  if(!w.id){ cta.style.display='none'; }
+  else{ cta.style.display='inline-flex'; cta.className = done?'cta done':'cta';
+        cta.textContent = done?'✓ Fatto oggi':'Apri la seduta →'; }
+
+  // stats
+  document.getElementById('s-streak').textContent = streak();
+  var mon = addDays(new Date(), -( (DOW+6)%7 ));
+  var gymW = DB.workouts.filter(function(x){ return (x.id==='A'||x.id==='B') && diffDays(x.d, iso(mon))>=0; }).length;
+  document.getElementById('s-week').textContent = gymW+'/2';
+  document.getElementById('s-tot').textContent = DB.workouts.length;
+  var lastP = DB.photos.length ? DB.photos[DB.photos.length-1] : DB.start;
+  var nd = 14 - diffDays(TODAY, lastP);
+  document.getElementById('photo-t').textContent = nd<=0 ? 'Tocca a te: fai le foto oggi'
+    : 'Prossime foto tra '+nd+' giorn'+(nd===1?'o':'i');
+
+  renderHabits(); renderWeekGrid();
+}
+function renderHabits(){
+  var t=DB.habits[TODAY]||{};
+  var h=document.getElementById('habits'); h.innerHTML='';
+  var n=0;
+  HABITS.forEach(function(x){
+    var ok=!!t[x.k]; if(ok)n++;
+    var div=document.createElement('div');
+    div.className='hab'+(ok?' ok':'');
+    div.innerHTML='<div class="bx"><svg viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 7"/></svg></div>'+
+      '<div class="t">'+x.t+(x.h?'<span class="h">'+x.h+'</span>':'')+'</div>';
+    div.onclick=function(){ toggleHabit(x.k); };
+    h.appendChild(div);
+  });
+  document.getElementById('habbar').style.width=(n/HABITS.length*100)+'%';
+  document.getElementById('habtxt').textContent = n+' di 8 — lo streak sale con almeno 6'+(n>=6?' ✓':'');
+}
+function toggleHabit(k){
+  if(!DB.habits[TODAY]) DB.habits[TODAY]={};
+  DB.habits[TODAY][k]=!DB.habits[TODAY][k];
+  save(); renderHabits();
+  document.getElementById('s-streak').textContent=streak();
+}
+function streak(){
+  var n=0, d=new Date();
+  for(var i=0;i<400;i++){
+    var k=iso(d), h=DB.habits[k]||{};
+    var c=0; for(var q in h) if(h[q]) c++;
+    if(c>=6){ n++; }
+    else if(i===0){ /* oggi e' ancora in corso: non spezza lo streak */ }
+    else break;
+    d=addDays(d,-1);
+  }
+  return n;
+}
+function renderWeekGrid(){
+  var g=document.getElementById('weekgrid'); g.innerHTML='';
+  var mon=addDays(new Date(), -((DOW+6)%7));
+  var wrap=document.createElement('div');
+  wrap.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center';
+  for(var i=0;i<7;i++){
+    var dt=addDays(mon,i), k=iso(dt), dw=dt.getDay();
+    var wk=DB.workouts.filter(function(x){return x.d===k});
+    var hb=DB.habits[k]||{}; var c=0; for(var q in hb) if(hb[q]) c++;
+    var gym=wk.some(function(x){return x.id==='A'||x.id==='B'});
+    var any=wk.length>0;
+    var isT=(k===TODAY);
+    var col = gym?'#3987e5':(any?'#199e70':(c>=6?'#252932':'transparent'));
+    var bd  = isT?'1.5px solid #3987e5':'1.5px solid #262a32';
+    var cell=document.createElement('div');
+    cell.innerHTML='<div style="font-size:10px;color:var(--tx3);margin-bottom:5px">'+GG2[dw]+'</div>'+
+      '<div style="height:34px;border-radius:11px;border:'+bd+';background:'+col+';display:grid;place-items:center;font-size:11px;font-weight:700;color:'+(gym||any?'#fff':'var(--tx3)')+'">'+
+      (gym?'💪':(any?'✓':(c>=6?'·':''))) + '</div>';
+    wrap.appendChild(cell);
+  }
+  g.appendChild(wrap);
+  var lg=document.createElement('div');
+  lg.className='xs mut3'; lg.style.marginTop='10px';
+  lg.textContent='💪 palestra · ✓ hotel o tennis · · abitudini ok';
+  g.appendChild(lg);
+}
+
+/* ============ PALESTRA ============ */
+var SEL = WEEK[DOW].id || 'A';
+function renderWorkout(){
+  var s=document.getElementById('wsel'); s.innerHTML='';
+  Object.keys(SESSIONS).forEach(function(k){
+    var S=SESSIONS[k];
+    var b=document.createElement('button');
+    b.className = (k===SEL?'on':'');
+    b.innerHTML='<div class="wt">'+S.name+'</div><div class="wd">'+S.tag+'<br>'+S.desc+'</div>';
+    b.onclick=function(){ SEL=k; renderWorkout(); };
+    s.appendChild(b);
+  });
+  var S=SESSIONS[SEL], b=document.getElementById('wbody');
+  var doneToday = DB.workouts.some(function(x){return x.d===TODAY && x.id===SEL});
+  b.innerHTML='';
+
+  if(S.circuit){
+    var c=document.createElement('div'); c.className='cc';
+    var rows = S.ex.map(function(e,i){
+      var h=howHTML(e[0]);
+      return '<div class="crow'+(i===S.ex.length-1&&!h?' last':'')+'">'+
+        '<div class="ci"><div class="cn">'+e[0]+'</div>'+(e[1]?'<div class="cd">'+e[1]+'</div>':'')+'</div>'+
+        (h?'<button class="qbtn" data-h="how-c'+i+'">?</button>':'')+
+        '</div>'+ (h?'<div class="how" id="how-c'+i+'">'+h+'</div>':'');
+    }).join('');
+    c.innerHTML='<div class="row sp" style="margin-bottom:6px"><strong>'+S.name+'</strong><span class="chip">'+(S.rounds>1?S.rounds+' giri':S.tag.split('· ')[1]||S.tag)+'</span></div>'+
+      rows+
+      (SEL.charAt(0)==='H'?'<div class="xs mut3" style="margin-top:10px">45" di lavoro, 20" di pausa. Se l\'hotel ha la palestra, vacci invece: manubri &gt; corpo libero.</div>':'')+
+      (SEL==='P'?'<div class="xs mut3" style="margin-top:10px"><strong>Chin tuck fatto bene:</strong> la testa scorre <em>indietro</em> in orizzontale, come un cassetto — non si abbassa il mento. Occhi sempre all\'altezza dell\'orizzonte. Se in hotel non hai il rullo: asciugamano arrotolato stretto, stesso effetto.</div>':'');
+    b.appendChild(c);
+    var btn=document.createElement('button');
+    btn.className='btn'+(doneToday?' g':'');
+    btn.textContent = doneToday?'✓ Registrato oggi':'Segna come fatto';
+    btn.onclick=function(){ logSimple(SEL); };
+    b.appendChild(btn);
+    return;
+  }
+
+  var prev = lastSession(SEL);
+  if(prev){
+    var p=document.createElement('div'); p.className='xs mut3'; p.style.margin='2px 4px 0';
+    p.textContent='Ultima volta: '+fmtDate(prev.d)+' · batti quei numeri, anche solo di una ripetizione.';
+    b.appendChild(p);
+  }
+  var PREVMAP={};
+  S.ex.forEach(function(e,i){
+    var name=e[0], target=e[1], note=e[2];
+    var nsets=parseInt(target)||3;
+    var pv = lastForEx(name); PREVMAP[name]=pv;
+    var d=document.createElement('div'); d.className='ex';
+    var pvTxt = pv && pv.length ? '↑ ultima: '+pv.map(function(s){return (s.kg?s.kg+'kg×':'')+s.reps}).join('  ·  ') : 'prima volta — parti leggero e prendi la tecnica';
+    var hh=howHTML(name);
+    d.innerHTML='<div class="eh"><div class="en">'+name+'</div>'+
+      '<div class="row" style="gap:8px">'+
+        '<div class="et">'+target+'</div>'+
+        (hh?'<button class="qbtn" data-h="how-g'+i+'">?</button>':'')+
+      '</div></div>'+
+      '<div class="prev'+(pv?'':' none')+'">'+pvTxt+'</div>'+
+      (note?'<div class="xs mut3" style="margin:-4px 0 9px">'+note+'</div>':'')+
+      (hh?'<div class="how" id="how-g'+i+'">'+hh+'</div>':'')+
+      '<div class="sets" id="sets-'+i+'"></div>';
+    b.appendChild(d);
+    var sc=d.querySelector('#sets-'+i);
+    for(var j=0;j<nsets;j++){
+      var r=document.createElement('div'); r.className='setr';
+      var pk = pv && pv[j] ? pv[j] : null;
+      r.innerHTML='<span class="sn">'+(j+1)+'</span>'+
+        '<input inputmode="decimal" placeholder="'+(pk&&pk.kg?pk.kg:'kg')+'" data-ex="'+encodeURIComponent(name)+'" data-s="'+j+'" data-f="kg">'+
+        '<span class="x">×</span>'+
+        '<input inputmode="numeric" placeholder="'+(pk&&pk.reps?pk.reps:'rip')+'" data-ex="'+encodeURIComponent(name)+'" data-s="'+j+'" data-f="reps">'+
+        '<span class="pr" data-pr="'+encodeURIComponent(name)+'-'+j+'"></span>';
+      sc.appendChild(r);
+    }
+  });
+  b.querySelectorAll('input').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      inp.classList.toggle('filled', !!inp.value);
+      checkPR(inp, PREVMAP);
+    });
+  });
+  var btn=document.createElement('button');
+  btn.className='btn'+(doneToday?' g':'');
+  btn.textContent= doneToday?'✓ Aggiorna la seduta di oggi':'Salva la seduta';
+  btn.onclick=function(){ saveSession(SEL); };
+  b.appendChild(btn);
+  var hint=document.createElement('div');
+  hint.className='xs mut3'; hint.style.cssText='text-align:center;padding:0 20px 10px';
+  hint.textContent='Sovraccarico progressivo: ogni settimana aggiungi 1 ripetizione o 2,5 kg su almeno un esercizio. È tutto qui il segreto.';
+  b.appendChild(hint);
+}
+function checkPR(inp, PREVMAP){
+  var ex=decodeURIComponent(inp.dataset.ex), j=+inp.dataset.s;
+  var row=inp.parentElement;
+  var kg=parseFloat(row.querySelector('[data-f=kg]').value)||0;
+  var rp=parseFloat(row.querySelector('[data-f=reps]').value)||0;
+  var mark=row.querySelector('.pr');
+  var pv = PREVMAP[ex] && PREVMAP[ex][j];
+  if(!pv || !rp){ mark.textContent=''; return; }
+  var now = (kg||1)*rp, old=((pv.kg||1)*(pv.reps||0));
+  mark.textContent = now>old ? '🔥' : '';
+}
+function lastForEx(name){
+  for(var i=DB.workouts.length-1;i>=0;i--){
+    var w=DB.workouts[i];
+    if(w.d===TODAY) continue;
+    if(w.ex && w.ex[name] && w.ex[name].length) return w.ex[name];
+  }
+  return null;
+}
+function lastSession(id){
+  for(var i=DB.workouts.length-1;i>=0;i--){
+    var w=DB.workouts[i];
+    if(w.id===id && w.d!==TODAY && w.ex) return w;
+  }
+  for(var i=DB.workouts.length-1;i>=0;i--){
+    var w=DB.workouts[i]; if(w.id===id && w.ex) return w;
+  }
+  return null;
+}
+function saveSession(id){
+  var ex={};
+  document.querySelectorAll('#wbody input').forEach(function(inp){
+    var n=decodeURIComponent(inp.dataset.ex), j=+inp.dataset.s, f=inp.dataset.f;
+    if(!inp.value) return;
+    if(!ex[n]) ex[n]=[];
+    if(!ex[n][j]) ex[n][j]={};
+    ex[n][j][f]=parseFloat(inp.value);
+  });
+  for(var k in ex) ex[k]=ex[k].filter(function(s){return s && s.reps});
+  var filled=Object.keys(ex).filter(function(k){return ex[k].length});
+  if(!filled.length){ toast('Inserisci almeno una serie'); return; }
+  DB.workouts=DB.workouts.filter(function(w){return !(w.d===TODAY && w.id===id)});
+  DB.workouts.push({d:TODAY, id:id, ex:ex});
+  save(); toast('Seduta salvata 💪'); renderToday(); renderWorkout();
+}
+function logSimple(id){
+  var had=DB.workouts.some(function(x){return x.d===TODAY && x.id===id});
+  DB.workouts=DB.workouts.filter(function(w){return !(w.d===TODAY && w.id===id)});
+  if(!had){ DB.workouts.push({d:TODAY, id:id}); toast('Fatto ✓'); }
+  else toast('Rimosso');
+  save(); renderToday(); renderWorkout();
+}
+function fmtDate(s){ var d=parse(s); return d.getDate()+' '+MM[d.getMonth()].slice(0,3); }
+
+function photoDone(){ DB.photos.push(TODAY); save(); toast('Segnate \ud83d\udcf8'); renderToday(); }
+
+/* ============ DRINK ============ */
+// budget mensile decrescente dal mese d'inizio: 12 → 9 → 6 → 6…
+function monthIndex(){
+  var s=parse(DB.start), n=new Date();
+  return (n.getFullYear()-s.getFullYear())*12 + (n.getMonth()-s.getMonth());
+}
+function budget(){ var m=monthIndex(); return m<=0?12:(m===1?9:6); }
+function monthKey(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function monthTotal(){
+  var mk=monthKey(), t=0;
+  for(var k in DB.drinks){ if(k.indexOf(mk)===0) t+=DB.drinks[k]; }
+  return t;
+}
+function addDrink(n){
+  var c=(DB.drinks[TODAY]||0)+n;
+  if(c<0) c=0;
+  if(c===0) delete DB.drinks[TODAY]; else DB.drinks[TODAY]=c;
+  save(); renderDrinks();
+}
+function renderDrinks(){
+  var B=budget(), used=monthTotal(), left=B-used;
+  document.getElementById('d-left').textContent = left;
+  document.getElementById('d-left').style.color = left<0?'#e66767':(left<=2?'#e5b84d':'#f2f4f7');
+  document.getElementById('d-of').textContent = 'di '+B+' questo mese';
+  var pct=Math.max(0,Math.min(1,left/B));
+  document.getElementById('ringp').setAttribute('stroke-dashoffset', (327*(1-pct)).toFixed(0));
+  document.getElementById('ringp').setAttribute('stroke', left<0?'#e66767':(left<=2?'#c98500':'#3987e5'));
+  var m=monthIndex();
+  document.getElementById('d-note').textContent =
+    left<0 ? 'Sei oltre di '+Math.abs(left)+'. Nessun dramma: chiudi il mese e riparti.'
+    : 'Spendili come vuoi: 4 in una serata grossa, zero nei sabati tranquilli.';
+  var ds=document.getElementById('dsteps'); ds.innerHTML='';
+  [['Mese 1',12],['Mese 2',9],['Mese 3',6]].forEach(function(s,i){
+    var e=document.createElement('div');
+    e.className='dstep'+(i===Math.min(m,2)?' on':'');
+    e.innerHTML='<div class="m">'+s[0]+'</div><div class="v">'+s[1]+'</div>';
+    ds.appendChild(e);
+  });
+  var td=DB.drinks[TODAY]||0;
+  document.getElementById('d-today').textContent=td;
+  document.getElementById('d-cost').textContent = td
+    ? '≈ '+(td*160)+' kcal. Ricorda: niente cibo dopo l\'ultimo.'
+    : 'Segnalo la sera stessa, non il giorno dopo.';
+  var l=document.getElementById('drinklog'); l.innerHTML='';
+  var ks=Object.keys(DB.drinks).sort().reverse().slice(0,15);
+  if(!ks.length){ l.innerHTML='<div class="empty">Nessuna serata registrata.</div>'; return; }
+  ks.forEach(function(k){
+    var r=document.createElement('div'); r.className='li';
+    var n=DB.drinks[k];
+    r.innerHTML='<span class="d">'+GG[parse(k).getDay()].slice(0,3)+' '+fmtDate(k)+'</span>'+
+      '<span class="v">'+n+' drink <span class="chip '+(n<=2?'g':(n<=3?'a':'r'))+'" style="margin-left:6px">'+(n*160)+' kcal</span></span>';
+    l.appendChild(r);
+  });
+}
+
+/* ============ backup ============ */
+function doExport(){
+  var s=JSON.stringify(DB);
+  document.getElementById('io').value=s;
+  try{
+    navigator.clipboard.writeText(s).then(function(){toast('Copiato ✓')},function(){toast('Copia il testo qui sotto')});
+  }catch(e){ toast('Copia il testo qui sotto'); }
+}
+function doImport(){
+  var v=document.getElementById('io').value.trim();
+  if(!v){ toast('Incolla prima il backup'); return; }
+  try{
+    var o=JSON.parse(v);
+    DB=Object.assign(blank(), o); save();
+    toast('Ripristinato ✓'); closeSheet(); renderToday(); go('oggi');
+  }catch(e){ toast('Backup non valido'); }
+}
+
+/* ============ init ============ */
+wireHow(document.getElementById('wbody'));
+renderToday();
+document.addEventListener('touchstart',function(){},{passive:true});
+</script>
+</body>
+</html>
